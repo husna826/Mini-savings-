@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoneyWise — Financial Literacy Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #f43f5e;
+      --warn: #fbbf24;
+      --border: rgba(148, 163, 184, 0.2);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #062033;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn.danger {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+    }
+
+    .btn.small {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .positive {
+      color: var(--accent-2);
+    }
+
+    .negative {
+      color: #fb7185;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+    }
+
+    .progress-wrap {
+      background: var(--panel-2);
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+
+    .alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .alert-item {
+      background: var(--panel-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+
+    .alert-item.info {
+      border-left-color: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+
+    .error-text {
+      color: #fda4af;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      min-height: 20px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .badge.income {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+    }
+
+    .badge.expense {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 20px 8px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>MoneyWise</h1>
+        <p>Save toward your goal, track spending, and get smart alerts — stored locally in your browser.</p>
+      </div>
+      <button id="resetDemoBtn" class="btn secondary small" type="button">Load Sample Data</button>
+    </header>
+
+    <!-- Dashboard KPIs -->
+    <section class="grid-4" aria-label="Dashboard Summary">
+      <div class="card">
+        <div class="kpi-label">Total Money Received</div>
+        <div id="totalIncome" class="kpi-value positive">₹0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Total Money Spent</div>
+        <div id="totalExpense" class="kpi-value negative">₹0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Current Balance</div>
+        <div id="currentBalance" class="kpi-value">₹0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Goal Progress</div>
+        <div id="goalPercent" class="kpi-value">0%</div>
+      </div>
+    </section>
+
+    <!-- Goal & Smart Alerts -->
+    <section class="grid-2">
+      <div class="card">
+        <h2>Savings Goal (F5)</h2>
+        <form id="goalForm" class="form-grid">
+          <div>
+            <label for="goalTarget">Target Amount (₹)</label>
+            <input id="goalTarget" type="number" min="1" step="1" required />
+          </div>
+          <div>
+            <label for="goalDate">Target Date</label>
+            <input id="goalDate" type="date" required />
+          </div>
+          <div style="display: flex; align-items: flex-end;">
+            <button class="btn" type="submit" style="width: 100%;">Update Goal</button>
+          </div>
+        </form>
+        <div id="goalError" class="error-text"></div>
+        <div class="progress-wrap">
+          <div id="goalBar" class="progress-bar"></div>
+        </div>
+        <div id="goalSummary" style="font-size: 0.88rem; color: var(--muted);"></div>
+      </div>
+
+      <div class="card">
+        <h2>Smart Alerts (F6)</h2>
+        <div id="alertsList" class="alerts"></div>
+      </div>
+    </section>
+
+    <!-- Add / Edit Entry & Category Chart -->
+    <section class="grid-2">
+      <div class="card">
+        <h2 id="entryFormTitle">Add Entry (F1)</h2>
+        <form id="entryForm">
+          <input type="hidden" id="editId" />
+          <div class="form-grid">
+            <div>
+              <label for="entryType">Type</label>
+              <select id="entryType">
+                <option value="expense">Expense (Spent)</option>
+                <option value="income">Income (Received)</option>
+              </select>
+            </div>
+            <div>
+              <label for="entryCategory">Category</label>
+              <input id="entryCategory" type="text" placeholder="e.g., Snacks, Travel, Pocket Money" required />
+            </div>
+            <div>
+              <label for="entryAmount">Amount (₹)</label>
+              <input id="entryAmount" type="number" step="0.01" min="0.01" required />
+            </div>
+            <div>
+              <label for="entryDate">Date</label>
+              <input id="entryDate" type="date" required />
+            </div>
+          </div>
+          <div style="margin-top: 10px;">
+            <label for="entryNote">Note (Optional)</label>
+            <input id="entryNote" type="text" placeholder="Short description" />
+          </div>
+          <div id="entryError" class="error-text"></div>
+          <div style="display: flex; gap: 8px; margin-top: 6px;">
+            <button id="saveEntryBtn" class="btn" type="submit">Save Entry</button>
+            <button id="cancelEditBtn" class="btn secondary" type="button" style="display: none;">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Spending by Category</h2>
+        <div id="chartContainer" style="display: flex; justify-content: center; align-items: center; min-height: 180px;"></div>
+        <div id="chartLegend" class="chart-legend"></div>
+      </div>
+    </section>
+
+    <!-- Filter & Saved History -->
+    <section class="card">
+      <h2>Saved History (F2, F3, F4)</h2>
+      <div class="filters">
+        <div>
+          <label for="filterSearch">Search</label>
+          <input id="filterSearch" type="text" placeholder="Category or note..." />
+        </div>
+        <div>
+          <label for="filterCategory">Category</label>
+          <select id="filterCategory">
+            <option value="ALL">All Categories</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterFrom">From Date</label>
+          <input id="filterFrom" type="date" />
+        </div>
+        <div>
+          <label for="filterTo">To Date</label>
+          <input id="filterTo" type="date" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Category</th>
+              <th>Note</th>
+              <th>Amount</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "moneywise_data_v1";
+    const COLORS = ["#38bdf8", "#fbbf24", "#fb7185", "#a78bfa", "#34d399", "#f97316", "#e879f9"];
+
+    function todayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function futureISO(daysAhead) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() + daysAhead);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function isValidDateString(dateStr) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return (
+        dt.getUTCFullYear() === y &&
+        dt.getUTCMonth() === m - 1 &&
+        dt.getUTCDate() === d
+      );
+    }
+
+    function daysBetween(startStr, endStr) {
+      const [sy, sm, sd] = startStr.split("-").map(Number);
+      const [ey, em, ed] = endStr.split("-").map(Number);
+      const startUtc = Date.UTC(sy, sm - 1, sd);
+      const endUtc = Date.UTC(ey, em - 1, ed);
+      return Math.round((endUtc - startUtc) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      return "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+
+    function getSampleState() {
+      const t = todayISO();
+      return {
+        goal: {
+          targetAmount: 2000,
+          targetDate: futureISO(20)
+        },
+        entries: [
+          { id: "1", type: "income", category: "Pocket Money", amount: 1200, date: t, note: "Monthly allowance", createdAt: 1 },
+          { id: "2", type: "expense", category: "Snacks", amount: 180, date: t, note: "Evening snacks", createdAt: 2 },
+          { id: "3", type: "expense", category: "Travel", amount: 120, date: t, note: "Bus pass / auto", createdAt: 3 }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getSampleState();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.entries) || !parsed.goal) return getSampleState();
+        return parsed;
+      } catch {
+        return getSampleState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderAll() {
+      saveState();
+      renderGoalForm();
+      renderDashboardAndAlerts();
+      renderCategoryFilter();
+      renderHistory();
+    }
+
+    function renderGoalForm() {
+      document.getElementById("goalTarget").value = state.goal.targetAmount;
+      document.getElementById("goalDate").value = state.goal.targetDate;
+    }
+
+    function renderDashboardAndAlerts() {
+      let totalIncome = 0;
+      let totalExpense = 0;
+      const expenseByCat = {};
+
+      for (const item of state.entries) {
+        const amt = Number(item.amount) || 0;
+        if (item.type === "income") {
+          totalIncome += amt;
+        } else {
+          totalExpense += amt;
+          const cat = item.category.trim();
+          expenseByCat[cat] = (expenseByCat[cat] || 0) + amt;
+        }
+      }
+
+      const balance = totalIncome - totalExpense;
+      const savedTowardGoal = Math.max(0, balance);
+      const target = Number(state.goal.targetAmount) || 1;
+      const pct = Math.min(100, Math.max(0, (savedTowardGoal / target) * 100));
+
+      document.getElementById("totalIncome").textContent = formatINR(totalIncome);
+      document.getElementById("totalExpense").textContent = formatINR(totalExpense);
+
+      const balEl = document.getElementById("currentBalance");
+      balEl.textContent = formatINR(balance);
+      balEl.className = "kpi-value " + (balance >= 0 ? "positive" : "negative");
+
+      document.getElementById("goalPercent").textContent = `${pct.toFixed(0)}%`;
+      document.getElementById("goalBar").style.width = `${pct}%`;
+
+      const remainingAmount = Math.max(0, target - savedTowardGoal);
+      const remainingDays = daysBetween(todayISO(), state.goal.targetDate);
+      document.getElementById("goalSummary").textContent =
+        `Saved ${formatINR(savedTowardGoal)} of ${formatINR(target)} (${formatINR(remainingAmount)} remaining by ${state.goal.targetDate}).`;
+
+      renderChart(expenseByCat, totalExpense);
+      renderAlerts(remainingAmount, remainingDays, expenseByCat, totalExpense, state.entries);
+    }
+
+    function renderChart(expenseByCat, totalExpense) {
+      const container = document.getElementById("chartContainer");
+      const legend = document.getElementById("chartLegend");
+      const entries = Object.entries(expenseByCat).sort((a, b) => b[1] - a[1]);
+
+      if (!entries.length || totalExpense <= 0) {
+        container.innerHTML = `<div class="empty">Add expense entries to view category spending.</div>`;
+        legend.innerHTML = "";
+        return;
+      }
+
+      const size = 160;
+      const cx = size / 2;
+      const cy = size / 2;
+      const r = 62;
+      let currentAngle = -Math.PI / 2;
+
+      const paths = entries.map(([cat, val], idx) => {
+        const slice = (val / totalExpense) * Math.PI * 2;
+        const startX = cx + r * Math.cos(currentAngle);
+        const startY = cy + r * Math.sin(currentAngle);
+        currentAngle += slice;
+        const endX = cx + r * Math.cos(currentAngle);
+        const endY = cy + r * Math.sin(currentAngle);
+        const largeArc = slice > Math.PI ? 1 : 0;
+        const color = COLORS[idx % COLORS.length];
+
+        if (entries.length === 1) {
+          return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}"></circle>`;
+        }
+
+        return `<path d="M ${cx} ${cy} L ${startX} ${startY} A ${r} ${r} 0 ${largeArc} 1 ${endX} ${endY} Z" fill="${color}"></path>`;
+      });
+
+      container.innerHTML = `
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Spending by category chart">
+          ${paths.join("")}
+          <circle cx="${cx}" cy="${cy}" r="32" fill="#1e293b"></circle>
+        </svg>
+      `;
+
+      legend.innerHTML = entries
+        .map(([cat, val], idx) => {
+          const share = ((val / totalExpense) * 100).toFixed(0);
+          const color = COLORS[idx % COLORS.length];
+          return `<span><span class="legend-dot" style="background:${color}"></span>${escapeHtml(cat)}: ${formatINR(val)} (${share}%)</span>`;
+        })
+        .join("");
+    }
+
+    function renderAlerts(remainingAmount, remainingDays, expenseByCat, totalExpense, entries) {
+      const alertsEl = document.getElementById("alertsList");
+      const alerts = [];
+
+      // Alert 1 (Date-based): Daily savings required to reach dated goal
+      if (remainingAmount <= 0) {
+        alerts.push({
+          cls: "info",
+          text: "Goal reached! You have covered your target savings amount."
+        });
+      } else if (remainingDays > 0) {
+        const perDay = Math.ceil(remainingAmount / remainingDays);
+        alerts.push({
+          cls: "",
+          text: `Save ${formatINR(perDay)} a day to reach your goal in ${remainingDays} day${remainingDays === 1 ? "" : "s"}.`
+        });
+      } else if (remainingDays === 0) {
+        alerts.push({
+          cls: "",
+          text: `Your goal date is today! ${formatINR(remainingAmount)} is still needed to hit your target.`
+        });
+      } else {
+        alerts.push({
+          cls: "",
+          text: `Your goal date passed ${Math.abs(remainingDays)} day${Math.abs(remainingDays) === 1 ? "" : "s"} ago with ${formatINR(remainingAmount)} still needed.`
+        });
+      }
+
+      // Alert 2: Top spending category share
+      const topCat = Object.entries(expenseByCat).sort((a, b) => b[1] - a[1])[0];
+      if (topCat && totalExpense > 0) {
+        const sharePct = Math.round((topCat[1] / totalExpense) * 100);
+        alerts.push({
+          cls: "info",
+          text: `${topCat[0]} are ${sharePct}% of your spending (${formatINR(topCat[1])} of ${formatINR(totalExpense)}).`
+        });
+      } else {
+        alerts.push({
+          cls: "info",
+          text: "No expenses recorded yet. Adding expenses will highlight your top spending category."
+        });
+      }
+
+      // Alert 3 (Date-based): Recent activity check
+      if (entries.length > 0) {
+        const latestDate = entries.map((e) => e.date).sort().slice(-1)[0];
+        const daysSinceLast = Math.max(0, daysBetween(latestDate, todayISO()));
+        if (daysSinceLast >= 3) {
+          alerts.push({
+            cls: "",
+            text: `No new entries recorded for ${daysSinceLast} days (last entry: ${latestDate}).`
+          });
+        }
+      }
+
+      alertsEl.innerHTML = alerts
+        .map((a) => `<div class="alert-item ${a.cls}">${escapeHtml(a.text)}</div>`)
+        .join("");
+    }
+
+    function renderCategoryFilter() {
+      const select = document.getElementById("filterCategory");
+      const current = select.value;
+      const cats = Array.from(new Set(state.entries.map((e) => e.category.trim()))).sort();
+
+      select.innerHTML =
+        `<option value="ALL">All Categories</option>` +
+        cats.map((c) => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join("");
+
+      if (cats.includes(current)) {
+        select.value = current;
+      } else {
+        select.value = "ALL";
+      }
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById("historyBody");
+      const search = document.getElementById("filterSearch").value.trim().toLowerCase();
+      const catFilter = document.getElementById("filterCategory").value;
+      const fromDate = document.getElementById("filterFrom").value;
+      const toDate = document.getElementById("filterTo").value;
+
+      // Newest first (by date descending, then createdAt descending)
+      const sorted = [...state.entries].sort((a, b) => {
+        if (b.date !== a.date) return b.date.localeCompare(a.date);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      const filtered = sorted.filter((item) => {
+        if (catFilter !== "ALL" && item.category.trim() !== catFilter) return false;
+        if (fromDate && item.date < fromDate) return false;
+        if (toDate && item.date > toDate) return false;
+        if (search) {
+          const hay = `${item.category} ${item.note || ""} ${item.type}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">No matching records found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map(
+          (item) => `
+          <tr>
+            <td>${escapeHtml(item.date)}</td>
+            <td><span class="badge ${item.type}">${item.type === "income" ? "Received" : "Spent"}</span></td>
+            <td>${escapeHtml(item.category)}</td>
+            <td>${escapeHtml(item.note || "-")}</td>
+            <td class="${item.type === "income" ? "positive" : "negative"}">${formatINR(item.amount)}</td>
+            <td>
+              <div class="actions">
+                <button class="btn secondary small" type="button" onclick="startEdit('${escapeAttr(item.id)}')">Edit</button>
+                <button class="btn danger small" type="button" onclick="deleteEntry('${escapeAttr(item.id)}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function startEdit(id) {
+      const item = state.entries.find((e) => e.id === id);
+      if (!item) return;
+
+      document.getElementById("editId").value = item.id;
+      document.getElementById("entryType").value = item.type;
+      document.getElementById("entryCategory").value = item.category;
+      document.getElementById("entryAmount").value = item.amount;
+      document.getElementById("entryDate").value = item.date;
+      document.getElementById("entryNote").value = item.note || "";
+      document.getElementById("entryFormTitle").textContent = "Edit Entry (F3)";
+      document.getElementById("saveEntryBtn").textContent = "Update Entry";
+      document.getElementById("cancelEditBtn").style.display = "inline-block";
+      document.getElementById("entryError").textContent = "";
+    }
+
+    function resetEntryForm() {
+      document.getElementById("editId").value = "";
+      document.getElementById("entryCategory").value = "";
+      document.getElementById("entryAmount").value = "";
+      document.getElementById("entryDate").value = todayISO();
+      document.getElementById("entryNote").value = "";
+      document.getElementById("entryFormTitle").textContent = "Add Entry (F1)";
+      document.getElementById("saveEntryBtn").textContent = "Save Entry";
+      document.getElementById("cancelEditBtn").style.display = "none";
+      document.getElementById("entryError").textContent = "";
+    }
+
+    function deleteEntry(id) {
+      state.entries = state.entries.filter((e) => e.id !== id);
+      if (document.getElementById("editId").value === id) {
+        resetEntryForm();
+      }
+      renderAll();
+    }
+
+    document.getElementById("entryForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("entryError");
+      errEl.textContent = "";
+
+      const editId = document.getElementById("editId").value;
+      const type = document.getElementById("entryType").value;
+      const category = document.getElementById("entryCategory").value.trim();
+      const amountRaw = Number(document.getElementById("entryAmount").value);
+      const date = document.getElementById("entryDate").value;
+      const note = document.getElementById("entryNote").value.trim();
+
+      if (!category) {
+        errEl.textContent = "Please enter a valid category.";
+        return;
+      }
+      if (!Number.isFinite(amountRaw) || amountRaw <= 0) {
+        errEl.textContent = "Amount must be greater than 0.";
+        return;
+      }
+      if (!isValidDateString(date)) {
+        errEl.textContent = "Please enter a valid calendar date.";
+        return;
+      }
+
+      if (editId) {
+        const idx = state.entries.findIndex((item) => item.id === editId);
+        if (idx !== -1) {
+          state.entries[idx] = {
+            ...state.entries[idx],
+            type,
+            category,
+            amount: amountRaw,
+            date,
+            note
+          };
+        }
+      } else {
+        state.entries.push({
+          id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
+          type,
+          category,
+          amount: amountRaw,
+          date,
+          note,
+          createdAt: Date.now()
+        });
+      }
+
+      resetEntryForm();
+      renderAll();
+    });
+
+    document.getElementById("cancelEditBtn").addEventListener("click", resetEntryForm);
+
+    document.getElementById("goalForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("goalError");
+      errEl.textContent = "";
+
+      const targetAmount = Number(document.getElementById("goalTarget").value);
+      const targetDate = document.getElementById("goalDate").value;
+
+      if (!Number.isFinite(targetAmount) || targetAmount <= 0) {
+        errEl.textContent = "Target amount must be greater than ₹0.";
+        return;
+      }
+      if (!isValidDateString(targetDate)) {
+        errEl.textContent = "Please choose a valid target date.";
+        return;
+      }
+
+      state.goal = { targetAmount, targetDate };
+      renderAll();
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      state = getSampleState();
+      resetEntryForm();
+      renderAll();
+    });
+
+    ["filterSearch", "filterCategory", "filterFrom", "filterTo"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderHistory);
+      document.getElementById(id).addEventListener("change", renderHistory);
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("entryDate").value = todayISO();
+    renderAll();
+  </script>
+</body>
+</html>
